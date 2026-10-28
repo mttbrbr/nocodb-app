@@ -2,6 +2,8 @@
 
 App Android autonoma, con interfaccia italiana semplice e minimale. Il telefono comunica **direttamente con le API di NocoDB**. NocoDB e il database rimangono sul tuo server.
 
+L’icona usa un database bianco e menta su verde petrolio, con formato adattivo per il launcher Android. Originale, PNG 1024 × 1024 e prompt sono in [android-app/design/app-icon](android-app/design/app-icon/README.md).
+
 **Non servono Docker, Node.js, un backend Manager o un database sul telefono.** L’app conserva soltanto profili e preferenze nella memoria cifrata del dispositivo; le pagine di record rimangono in una cache RAM limitata.
 
 ## Installare l’app

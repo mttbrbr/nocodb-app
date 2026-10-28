@@ -17,15 +17,21 @@ Questi risultati riguardano esclusivamente l’app Android in `android-app/`. Le
 | Architetture | arm64-v8a, armeabi-v7a, x86_64 |
 | Permessi | INTERNET e permesso interno per receiver non esportati; nessun accesso generale ai file |
 
-APK: `artifacts/nocodb-manager-android.apk`, **56,413,676 byte**.
+APK: `artifacts/nocodb-manager-android.apk`, **56,616,352 byte**.
 
 SHA-256:
 
 ```text
-b3d5a7b6c4c06562c971551a91ce57e51be290c6a76aac3913cff008b4940dd4
+96348616f39f7dc297035bdf5e983846f9694f0056085d14506710b4a96522f1
 ```
 
 Il checksum si trova anche in `artifacts/nocodb-manager-android.apk.sha256`.
+
+Aggiornamento icona: APK ricompilato con la nuova risorsa `mipmap/ic_manager`,
+adattiva per Android 8+ e con PNG mdpi–xxxhdpi. Verificati inclusione delle risorse
+nel pacchetto, firma, allineamento e checksum. I risultati dei test Flutter sopra
+si riferiscono alla verifica funzionale precedente; per questa modifica alle sole
+risorse grafiche non sono stati rieseguiti.
 
 Ambiente di compilazione: Linux, Flutter 3.47.8, Dart 3.13.7, JDK 17, Android SDK / build-tools 36, Gradle 9.3.1. La chiave di firma è conservata privatamente in `android-app/.signing/`, esclusa da Git e dall’APK.
 

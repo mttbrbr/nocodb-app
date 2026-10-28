@@ -6,7 +6,8 @@
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:name="${applicationName}"
-        android:icon="@drawable/ic_launcher">
+        android:icon="@mipmap/ic_manager"
+        android:roundIcon="@mipmap/ic_manager">
         <activity
             android:name=".MainActivity"
             android:exported="true"
