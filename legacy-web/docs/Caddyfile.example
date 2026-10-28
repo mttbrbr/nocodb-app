@@ -1,0 +1,6 @@
+manager.example.com {
+  request_body {
+    max_size 11MB
+  }
+  reverse_proxy manager:3000
+}

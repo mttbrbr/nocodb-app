@@ -1,0 +1,38 @@
+generator client {
+ provider = "prisma-client-js"
+}
+datasource db {
+ provider = "sqlite"
+ url = env("DATABASE_URL")
+}
+model Connection {
+ id String @id @default(cuid())
+ name String
+ url String
+ encryptedToken String
+ apiVersion String @default("auto")
+ detectedVersion String?
+ allowHttp Boolean @default(false)
+ readOnly Boolean @default(false)
+ timeout Int @default(15000)
+ retries Int @default(2)
+ baseId String @default("")
+ color String @default("#0d9488")
+ icon String @default("database")
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+}
+model Preference {
+ key String @id
+ value String
+}
+model Session {
+ id String @id
+ expiresAt DateTime
+}
+model SyncError {
+ id String @id @default(cuid())
+ connectionId String
+ message String
+ createdAt DateTime @default(now())
+}

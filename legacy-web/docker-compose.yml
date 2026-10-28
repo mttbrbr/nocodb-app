@@ -1,0 +1,19 @@
+services:
+  manager:
+    build: .
+    ports:
+      - '${PORT:-3000}:3000'
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: file:/app/data/manager.db
+      PORT: 3000
+    volumes:
+      - manager_data:/app/data
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+volumes:
+  manager_data:

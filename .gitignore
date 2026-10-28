@@ -1,0 +1,20 @@
+# Android / Flutter
+/android-app/.signing/
+/android-app/.dart_tool/
+/android-app/build/
+/android-app/android/local.properties
+/android-app/android/.gradle/
+/artifacts/
+*.jks
+*.keystore
+# Archived web implementation
+node_modules/
+.next/
+.env*
+!.env.example
+*.db*
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+next-env.d.ts
