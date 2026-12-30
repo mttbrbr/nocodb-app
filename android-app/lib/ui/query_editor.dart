@@ -14,15 +14,15 @@ class _QueryEditorState extends State<QueryEditor> {
   late List<SortRule> sort;
   late bool matchAll;
   final operators = {
-    'eq': 'Uguale',
-    'neq': 'Diverso',
-    'like': 'Contiene',
-    'gt': 'Maggiore',
-    'lt': 'Minore',
-    'ge': 'Maggiore o uguale',
-    'le': 'Minore o uguale',
-    'blank': 'Vuoto',
-    'notblank': 'Non vuoto',
+    'eq': 'Equal',
+    'neq': 'Not equal',
+    'like': 'Contains',
+    'gt': 'Greater than',
+    'lt': 'Less than',
+    'ge': 'Greater or equal',
+    'le': 'Less or equal',
+    'blank': 'Empty',
+    'notblank': 'Not empty',
   };
   @override
   void initState() {
@@ -39,7 +39,7 @@ class _QueryEditorState extends State<QueryEditor> {
     final fields = widget.app.table!.fields;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Filtri e ordinamento'),
+        title: const Text('Filters and sorting'),
         actions: [
           TextButton(
             onPressed: () async {
@@ -50,7 +50,7 @@ class _QueryEditorState extends State<QueryEditor> {
               );
               if (context.mounted) Navigator.pop(context);
             },
-            child: const Text('Applica'),
+            child: const Text('Apply'),
           ),
         ],
       ),
@@ -61,7 +61,7 @@ class _QueryEditorState extends State<QueryEditor> {
             children: [
               const Expanded(
                 child: Text(
-                  'Filtri',
+                  'Filters',
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
@@ -89,7 +89,7 @@ class _QueryEditorState extends State<QueryEditor> {
                             isExpanded: true,
                             initialValue: filters[i].field,
                             decoration: const InputDecoration(
-                              labelText: 'Campo',
+                              labelText: 'Field',
                             ),
                             items: fields
                                 .map(
@@ -111,7 +111,7 @@ class _QueryEditorState extends State<QueryEditor> {
                         IconButton(
                           onPressed: () => setState(() => filters.removeAt(i)),
                           icon: const Icon(Icons.close),
-                          tooltip: 'Rimuovi filtro',
+                          tooltip: 'Remove filter',
                         ),
                       ],
                     ),
@@ -119,9 +119,7 @@ class _QueryEditorState extends State<QueryEditor> {
                     DropdownButtonFormField<String>(
                       isExpanded: true,
                       initialValue: filters[i].operator,
-                      decoration: const InputDecoration(
-                        labelText: 'Condizione',
-                      ),
+                      decoration: const InputDecoration(labelText: 'Condition'),
                       items: operators.entries
                           .map(
                             (e) => DropdownMenuItem(
@@ -141,7 +139,7 @@ class _QueryEditorState extends State<QueryEditor> {
                     const SizedBox(height: 12),
                     TextFormField(
                       initialValue: filters[i].value,
-                      decoration: const InputDecoration(labelText: 'Valore'),
+                      decoration: const InputDecoration(labelText: 'Value'),
                       enabled: !filters[i].operator.contains('blank'),
                       onChanged: (v) => filters[i] = FilterRule(
                         filters[i].field,
@@ -161,13 +159,10 @@ class _QueryEditorState extends State<QueryEditor> {
                     () => filters.add(FilterRule(name(fields.first), 'eq', '')),
                   ),
             icon: const Icon(Icons.add),
-            label: const Text('Aggiungi filtro'),
+            label: const Text('Add filter'),
           ),
           const Divider(height: 40),
-          const Text(
-            'Ordinamento',
-            style: TextStyle(fontWeight: FontWeight.w600),
-          ),
+          const Text('Sorting', style: TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 12),
           for (var i = 0; i < sort.length; i++)
             Padding(
@@ -178,7 +173,7 @@ class _QueryEditorState extends State<QueryEditor> {
                     child: DropdownButtonFormField<String>(
                       isExpanded: true,
                       initialValue: sort[i].field,
-                      decoration: const InputDecoration(labelText: 'Campo'),
+                      decoration: const InputDecoration(labelText: 'Field'),
                       items: fields
                           .map(
                             (f) => DropdownMenuItem(
@@ -203,12 +198,12 @@ class _QueryEditorState extends State<QueryEditor> {
                       ),
                     ),
                     icon: Icon(sort[i].descending ? Icons.south : Icons.north),
-                    tooltip: sort[i].descending ? 'Decrescente' : 'Crescente',
+                    tooltip: sort[i].descending ? 'Descending' : 'Ascending',
                   ),
                   IconButton(
                     onPressed: () => setState(() => sort.removeAt(i)),
                     icon: const Icon(Icons.close),
-                    tooltip: 'Rimuovi ordinamento',
+                    tooltip: 'Remove sorting',
                   ),
                 ],
               ),
@@ -218,7 +213,7 @@ class _QueryEditorState extends State<QueryEditor> {
                 ? null
                 : () => setState(() => sort.add(SortRule(fields.first.title))),
             icon: const Icon(Icons.add),
-            label: const Text('Aggiungi ordinamento'),
+            label: const Text('Add sorting'),
           ),
           const SizedBox(height: 20),
           TextButton(
@@ -227,7 +222,7 @@ class _QueryEditorState extends State<QueryEditor> {
               sort = [];
               matchAll = true;
             }),
-            child: const Text('Ripristina filtri e ordinamenti'),
+            child: const Text('Reset filters and sorting'),
           ),
         ],
       ),

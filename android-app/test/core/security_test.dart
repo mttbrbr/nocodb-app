@@ -28,9 +28,9 @@ class MemoryStore implements SecureStore {
 }
 
 void main() {
-  group('Consenso e URL', () {
+  group('Consent and URL', () {
     test(
-      'HTTPS accettato senza consenso',
+      'HTTPS accepted without consent',
       () => expect(profile().validate, returnsNormally),
     );
     for (final url in [
@@ -40,7 +40,7 @@ void main() {
       'http://server-lan:8080',
     ]) {
       test(
-        'HTTP bloccato senza consenso: $url',
+        'HTTP blocked without consent: $url',
         () => expect(
           () => profile(url: url).validate(),
           throwsA(
@@ -52,7 +52,7 @@ void main() {
           ),
         ),
       );
-      test('HTTP autorizzato realmente conservato: $url', () {
+      test('allowed HTTP is actually stored: $url', () {
         final p = profile(url: url, allowHttp: true);
         p.validate();
         expect(p.uri.scheme, 'http');
@@ -66,22 +66,22 @@ void main() {
       'example.com',
     ]) {
       test(
-        'URL non valido: $url',
+        'invalid URL: $url',
         () => expect(
           () => profile(url: url).validate(),
           throwsA(isA<AppFailure>()),
         ),
       );
     }
-    test('token escluso dalla serializzazione pubblica e dai log', () {
+    test('token excluded from public serialization and logs', () {
       final p = profile();
       expect(p.toPublicJson(), isNot(contains('token')));
       expect(p.toString(), isNot(contains(p.token)));
     });
   });
-  group('Memoria locale', () {
+  group('Local storage', () {
     test(
-      'salva profili tramite store cifrato e ripristina preferenze',
+      'saves profiles in the encrypted store and restores preferences',
       () async {
         final store = MemoryStore(), repo = PreferencesRepository(store);
         await repo.save(
@@ -94,7 +94,7 @@ void main() {
       },
     );
     test(
-      'errore storage non viene sostituito con persistenza in chiaro',
+      'storage error does not fall back to plain-text persistence',
       () async {
         final store = MemoryStore()..fail = true;
         await expectLater(
@@ -104,7 +104,7 @@ void main() {
         expect(store.value, isNull);
       },
     );
-    test('dati locali corrotti non cancellati', () async {
+    test('corrupted local data is not deleted', () async {
       final store = MemoryStore()..value = 'invalid json';
       await expectLater(
         PreferencesRepository(store).load(),
@@ -112,7 +112,7 @@ void main() {
       );
       expect(store.value, 'invalid json');
     });
-    test('scritture serializzate senza perdere l’ultimo valore', () async {
+    test('serialized writes do not lose the last value', () async {
       final store = MemoryStore(), repo = PreferencesRepository(store);
       await Future.wait([
         repo.save(const Preferences(pageSize: 10)),
@@ -121,8 +121,8 @@ void main() {
       expect((await repo.load()).pageSize, 100);
     });
   });
-  group('Campi e query', () {
-    test('campi calcolati e flag readonly rispettati', () {
+  group('Fields and queries', () {
+    test('computed fields and readonly flag are respected', () {
       for (final type in [
         'ID',
         'Formula',
@@ -146,21 +146,21 @@ void main() {
         isFalse,
       );
     });
-    test('numero e JSON validati', () {
+    test('number and JSON are validated', () {
       const n = Field('n', 'Importo', type: 'Decimal'),
-          j = Field('j', 'Dati', type: 'JSON');
+          j = Field('j', 'Data', type: 'JSON');
       expect(n.parse('12,50'), 12.5);
       expect(() => n.parse('no'), throwsA(isA<AppFailure>()));
       expect(j.parse('{"a":1}'), {'a': 1});
       expect(() => j.parse('{bad}'), throwsA(isA<AppFailure>()));
     });
-    test('data non esistente rifiutata', () {
+    test('nonexistent date is rejected', () {
       const date = Field('d', 'Data', type: 'Date');
       expect(() => date.parse('2026-02-31'), throwsA(isA<AppFailure>()));
       expect(date.parse('2026-02-28'), '2026-02-28');
     });
     test(
-      'filtri AND e v3 quotati',
+      'AND filters and quoted v3 filters',
       () => expect(
         buildWhere([
           const FilterRule('c1', 'eq', 'a,b'),
@@ -170,7 +170,7 @@ void main() {
       ),
     );
     test(
-      'filtri v2 speciali rifiutati',
+      'special characters in v2 filters are rejected',
       () => expect(
         () => buildWhere([
           const FilterRule('Titolo', 'eq', 'a,b'),

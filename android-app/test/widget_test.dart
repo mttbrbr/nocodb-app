@@ -8,7 +8,7 @@ import 'support.dart';
 
 void main() {
   testWidgets(
-    'avvio minimale senza server Manager e navigazione impostazioni',
+    'minimal start without a Manager server and settings navigation',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
@@ -21,15 +21,15 @@ void main() {
       addTearDown(app.dispose);
       await tester.pumpWidget(NocoManagerApp(controller: app));
       await tester.pumpAndSettle();
-      expect(find.text('Collega NocoDB'), findsOneWidget);
-      expect(find.text('Aggiungi connessione'), findsOneWidget);
-      await tester.tap(find.text('Impostazioni'));
+      expect(find.text('Connect NocoDB'), findsOneWidget);
+      expect(find.text('Add connection'), findsOneWidget);
+      await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
-      expect(find.text('Database sul tuo server'), findsOneWidget);
+      expect(find.text('Databases on your server'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
-  testWidgets('consenso HTTP obbligatorio nel form', (tester) async {
+  testWidgets('HTTP consent is required in the form', (tester) async {
     tester.view.physicalSize = const Size(390, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -41,7 +41,7 @@ void main() {
     addTearDown(app.dispose);
     await tester.pumpWidget(NocoManagerApp(controller: app));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Aggiungi connessione'));
+    await tester.tap(find.text('Add connection'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(0), 'Casa');
     await tester.enterText(
@@ -49,19 +49,14 @@ void main() {
       'http://192.168.1.100:8080',
     );
     await tester.enterText(find.byType(TextField).at(2), 'test-only-token');
-    await tester.ensureVisible(find.text('Salva connessione'));
-    await tester.tap(find.text('Salva connessione'));
+    await tester.ensureVisible(find.text('Save connection'));
+    await tester.tap(find.text('Save connection'));
     await tester.pumpAndSettle();
-    expect(
-      find.textContaining('Questa connessione utilizza HTTP'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('This connection uses HTTP'), findsOneWidget);
     expect(app.prefs.profiles, isEmpty);
     expect(tester.takeException(), isNull);
   });
-  testWidgets('connessione, basi, tabella e salvataggio record', (
-    tester,
-  ) async {
+  testWidgets('connection, bases, table and saving a record', (tester) async {
     tester.view.physicalSize = const Size(390, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -75,7 +70,7 @@ void main() {
     await app.saveProfile(demoProfile);
     await tester.pumpWidget(NocoManagerApp(controller: app, initialize: false));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Connetti'));
+    await tester.tap(find.text('Connect'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Opera');
     await tester.tap(find.text('Operazioni'));
@@ -101,14 +96,12 @@ void main() {
       find.byKey(const ValueKey('field-ctitle')),
       'Alfa aggiornata',
     );
-    await tester.tap(find.text('Salva'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Alfa aggiornata'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-  testWidgets('avviso HTTP compatto persistente anche nelle impostazioni', (
-    tester,
-  ) async {
+  testWidgets('compact HTTP warning also persists in settings', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -128,10 +121,10 @@ void main() {
     await app.connect(p);
     await tester.pumpWidget(NocoManagerApp(controller: app, initialize: false));
     await tester.pumpAndSettle();
-    expect(find.textContaining('HTTP non cifrata'), findsOneWidget);
-    await tester.tap(find.text('Impostazioni'));
+    expect(find.textContaining('Unencrypted HTTP'), findsOneWidget);
+    await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('HTTP non cifrata'), findsOneWidget);
+    expect(find.textContaining('Unencrypted HTTP'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

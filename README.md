@@ -1,63 +1,73 @@
-# NocoDB Manager · Android
+<p align="center"><img src="docs/images/icon.png" width="96" alt="NocoDB Manager icon"></p>
+<h1 align="center">NocoDB Manager for Android</h1>
+<p align="center">A simple, standalone Android app that talks <b>directly to the NocoDB API</b>.<br>NocoDB and the database stay on your server.</p>
 
-App Android autonoma, con interfaccia italiana semplice e minimale. Il telefono comunica **direttamente con le API di NocoDB**. NocoDB e il database rimangono sul tuo server.
+<p align="center">
+  <img src="docs/images/connections.webp" width="260" alt="Saved connections">
+  <img src="docs/images/records.webp" width="260" alt="Records of a table">
+</p>
+<p align="center"><sub>Screenshots use a made-up server and data.</sub></p>
 
-L’icona usa un database bianco e menta su verde petrolio, con formato adattivo per il launcher Android. Originale, PNG 1024 × 1024 e prompt sono in [android-app/design/app-icon](android-app/design/app-icon/README.md).
+**No Docker, Node.js, extra backend or database on the phone.** The app only keeps profiles and
+preferences in the device's encrypted storage; record pages stay in a small RAM cache.
 
-**Non servono Docker, Node.js, un backend Manager o un database sul telefono.** L’app conserva soltanto profili e preferenze nella memoria cifrata del dispositivo; le pagine di record rimangono in una cache RAM limitata.
+## Install
 
-## Installare l’app
+Only the source code is distributed: there is no prebuilt APK. Build it yourself (see
+[Code and checks](#code-and-checks)) and install it on **Android 8.0 or later**.
 
-L’APK compilato si trova in:
+1. Open **Connections → New connection**.
+2. Enter a name, the URL of your NocoDB instance and the API token.
+3. Use **Test connection**, save and press **Connect**.
+4. Open a base, a table and a record.
+
+### HTTPS, and HTTP on a LAN
+
+- HTTPS: for example `https://nocodb.example.com`. TLS certificates are verified normally; the app
+  does not ignore expired or untrusted ones.
+- HTTP: for example `http://192.168.1.100:8080`. You must select **Allow insecure HTTP connections**
+  in that profile. Without consent the request is blocked before a connection is opened. A warning
+  stays visible while you use it.
+- On Android, `localhost` is **the phone**. To reach NocoDB on a PC/NAS use its LAN address or a DNS
+  name the phone can resolve. A Docker service name such as `nocodb` normally does not resolve from
+  the phone's network.
+- Away from the local network, use a reachable HTTPS domain or your VPN.
+
+Calls use native Dart sockets and all go through the client that checks the profile's consent. It is
+not a WebView, `usesCleartextTraffic=true` is not enabled globally and TLS checks are not bypassed.
+
+## Features
+
+- Multiple encrypted profiles: create, edit, duplicate, delete, disconnect.
+- API v2/v3 with automatic detection through reads; no fallback on 401/403 errors.
+- Preferred base for tokens with limited access, configurable timeout and retries.
+- Base/table navigation, field information and selection of the available native views.
+- Paginated reading, creation, editing, duplication and confirmed deletion of records.
+- Read-only mode enforced in the data client, field validation and a conflict check before single edits.
+- Debounced search, AND/OR filters and multiple sorts, all server side.
+- Virtualised list and horizontal table view, light/dark/system theme, phone and tablet layouts.
+- Obsolete reads are cancelled, late responses from a previous table are ignored, and the RAM cache
+  is limited to eight pages and invalidated after writes.
+- Understandable errors and no automatic retry of writes. Form values survive a failed save.
+- Unsaved changes are protected when the form is closed.
+
+**Not in the Android interface yet**: schema changes, relation editor, attachment upload/download,
+import/export, bulk operations, Kanban and calendar. Relations, attachments and read-only fields can
+be viewed as returned by NocoDB. There are no placeholder commands for these features.
+
+## Code and checks
 
 ```text
-artifacts/nocodb-manager-android.apk
+android-app/lib/core/     Models, errors, HTTP consent, validation and queries
+android-app/lib/data/     Native HTTP transport, API adapters and encrypted storage
+android-app/lib/state/    Request coordination, cache and saving
+android-app/lib/ui/       Material screens
+android-app/test/         Unit, mock HTTP/HTTPS, state and widget tests
+android-app/tool/         APK build and signing
 ```
 
-Copia il file sul telefono, aprilo e autorizza l’installazione da quella sorgente quando Android lo richiede. È una build release firmata localmente, installabile su **Android 8.0 o superiore**. Non è una pubblicazione sul Play Store.
-
-1. Apri **Connessioni → Aggiungi connessione**.
-2. Inserisci il nome, l’URL dell’istanza NocoDB e il token API.
-3. Usa **Testa connessione**, salva e premi **Connetti**.
-4. Apri una base, una tabella e un record.
-
-### HTTPS e HTTP in LAN
-
-- HTTPS: ad esempio `https://nocodb.example.com`. I certificati TLS vengono verificati normalmente; l’app non ignora certificati scaduti o non attendibili.
-- HTTP: ad esempio `http://192.168.1.100:8080`. Devi selezionare **Consenti connessioni HTTP non sicure** nel singolo profilo. Senza consenso la richiesta viene bloccata prima di aprire una connessione. Un avviso rimane visibile durante l’uso.
-- Da Android, `localhost` identifica **il telefono**. Per raggiungere NocoDB sul PC/NAS usa l’IP LAN o un nome DNS raggiungibile dal telefono. Un nome di servizio Docker come `nocodb` normalmente non è risolto dalla rete del telefono.
-- Se sei fuori dalla rete locale, usa un dominio HTTPS raggiungibile o la tua VPN.
-
-Le chiamate usano socket Dart nativi e passano tutte dal client che verifica il consenso del profilo. Non è una WebView; non c’è mixed content del browser. Non viene abilitato globalmente `usesCleartextTraffic=true` e non vengono aggirati controlli TLS.
-
-## Funzioni di questa iterazione
-
-- Profili multipli cifrati: creazione, modifica, duplicazione, eliminazione e disconnessione.
-- API v2/v3 e rilevamento automatico tramite letture; nessun fallback su errori 401/403.
-- Base preferita per token con accesso limitato, timeout e tentativi configurabili.
-- Navigazione basi/tabelle, informazioni sui campi e selezione delle viste native disponibili.
-- Lettura paginata, creazione, modifica, duplicazione e cancellazione confermata dei record.
-- Modalità sola lettura applicata nel client dati, validazione dei campi e controllo preventivo dei conflitti nelle modifiche singole.
-- Ricerca con debounce, filtri AND/OR e ordinamenti multipli lato server.
-- Elenco virtualizzato e vista tabella orizzontale, tema chiaro/scuro/sistema e layout per telefono/tablet.
-- Annullamento delle letture obsolete, protezione dalle risposte di una tabella precedente, cache RAM limitata a otto pagine e invalidazione dopo le scritture.
-- Errori comprensibili e nessun retry automatico delle scritture. I valori del form rimangono disponibili se il salvataggio fallisce.
-- Protezione delle modifiche non salvate quando si chiude il form.
-
-La priorità di questa iterazione è il motore dati e il flusso di lavoro essenziale. **Non sono ancora portati nell’interfaccia Android**: modifica dello schema, editor delle relazioni, upload/download allegati, import/export, operazioni multiple, Kanban e calendario. Relazioni, allegati e campi non modificabili possono essere consultati come valori restituiti da NocoDB. Non ci sono comandi finti per queste funzioni.
-
-## Codice e verifiche
-
-```text
-android-app/lib/core/     Modelli, errori, consenso HTTP, validazione e query
-android-app/lib/data/     Trasporto HTTP nativo, adapter API e memoria cifrata
-android-app/lib/state/    Coordinamento richieste, cache e salvataggi
-android-app/lib/ui/       Schermate Material essenziali
-android-app/test/         Test unitari, HTTP/HTTPS mock, stato e widget
-android-app/tool/         Compilazione e firma APK
-```
-
-Per sviluppare: Flutter con Dart >= 3.11, JDK 17, Android SDK 36 e build-tools installati. L’ambiente usato per la verifica è documentato in [docs/ANDROID-VERIFICA.md](docs/ANDROID-VERIFICA.md).
+You need Flutter with Dart >= 3.11, JDK 17, Android SDK 36 and its build-tools. The environment used
+for verification is in [docs/ANDROID-VERIFICATION.md](docs/ANDROID-VERIFICATION.md).
 
 ```bash
 cd android-app
@@ -68,12 +78,26 @@ dart format --output=none --set-exit-if-changed lib test
 ./tool/build-apk.sh
 ```
 
-Lo script genera alla prima esecuzione una chiave di firma locale in `android-app/.signing/`, esclusa da Git, e la riutilizza per gli aggiornamenti. **Conserva privatamente quella directory:** perderla impedisce di aggiornare l’app già installata con la stessa firma. Nessuna password di firma è hardcoded nel sorgente o stampata dallo script.
+The script writes the APK to `artifacts/` (ignored by Git). On first run it generates a local signing
+key in `android-app/.signing/`, also ignored by Git, and reuses it for updates. **Keep that directory
+private and backed up:** without it you cannot update an app already installed with that signature.
+No signing password is hardcoded in the source or printed by the script.
 
-I token dell’app sono cifrati tramite `flutter_secure_storage` con protezione Android Keystore. Backup e trasferimento automatico dei dati sensibili sono esclusi. Nessuna credenziale reale viene inclusa nell’APK.
+## Your data
 
-Il confronto dei valori originali prima di una modifica rileva conflitti comuni, ma non è una transazione atomica fra lettura e scrittura. Dopo un timeout di scrittura l’app invita a verificare i dati sul server prima di riprovare.
+The app contacts only the NocoDB servers you add. Tokens are encrypted through
+`flutter_secure_storage`, protected by the Android Keystore, and sensitive data is excluded from
+automatic backup and transfer.
 
-## Progetto web precedente
+Comparing the original values before an edit catches common conflicts, but reading and writing are
+not one atomic transaction. After a write timeout the app asks you to check the data on the server
+before trying again.
 
-Il progetto web iniziale è conservato separatamente in `legacy-web/`. Non viene compilato nell’APK e non è richiesto per usare l’app Android. La documentazione e i risultati del vecchio progetto sono nel suo README e non descrivono le funzioni della nuova app.
+## Previous web project
+
+The initial web project is kept in `legacy-web/`, in Italian and no longer developed. It is not part
+of the APK and is not needed by the Android app; its own README does not describe this app.
+
+## License
+
+[MIT](LICENSE). This project is not affiliated with NocoDB.

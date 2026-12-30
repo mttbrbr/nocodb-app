@@ -5,7 +5,7 @@ import 'package:nocodb_manager/data/transport.dart';
 
 void main() {
   test(
-    'HTTPS rifiuta un certificato non attendibile senza aggirare TLS',
+    'HTTPS rejects an untrusted certificate without bypassing TLS',
     () async {
       final dir = await Directory.systemTemp.createTemp('ncm-native-tls-');
       HttpServer? server;
@@ -53,7 +53,7 @@ void main() {
             isA<AppFailure>().having(
               (e) => e.message,
               'message',
-              contains('Certificato TLS'),
+              contains('TLS certificate'),
             ),
           ),
         );

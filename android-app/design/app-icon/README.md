@@ -1,16 +1,15 @@
-# Icona NocoDB Manager
+# NocoDB Manager icon
 
-Icona generata con lo strumento integrato `imagegen`: database a tre livelli,
-verde petrolio coerente con il tema dell’app, dettagli menta e bianchi, senza testo.
+Generated with the built-in `imagegen` tool: a three-level database, petrol green to match the app
+theme, mint and white details, no text.
 
-- `nocodb-manager-source.png`: originale generato, 1254 × 1254 pixel.
-- `nocodb-manager-1024.png`: esportazione quadrata 1024 × 1024 pixel.
-- `prompt.txt`: prompt completo usato per la generazione.
+- `nocodb-manager-source.png`: generated original, 1254 × 1254 pixels.
+- `nocodb-manager-1024.png`: square 1024 × 1024 export.
+- `prompt.txt`: full prompt used for the generation.
 
-Il manifest usa `@mipmap/ic_manager`. L’icona adattiva Android 8+ usa
-`mipmap-anydpi-v26/ic_manager.xml` e l’immagine in `drawable-nodpi`.
-Il simbolo rimane nella zona centrale per adattarsi alle maschere del launcher.
-Sono incluse anche le esportazioni PNG mdpi–xxxhdpi da 48 a 192 pixel.
-Le risorse precedenti `ic_launcher` sono conservate.
+The manifest uses `@mipmap/ic_manager`. The Android 8+ adaptive icon uses
+`mipmap-anydpi-v26/ic_manager.xml` and the image in `drawable-nodpi`. The symbol stays in the central
+area to fit launcher masks. PNG exports from mdpi to xxxhdpi, 48 to 192 pixels, are included. The
+earlier `ic_launcher` resources are kept.
 
-Per aggiornare l’APK con l’icona: `cd android-app && ./tool/build-apk.sh`.
+To rebuild the APK with the icon: `cd android-app && ./tool/build-apk.sh`.

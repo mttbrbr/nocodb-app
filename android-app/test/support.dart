@@ -91,7 +91,7 @@ class FakeNoco implements Transport {
         return {'records': List<Json>.from(rows), 'next': null};
       }
       if (failWrite) {
-        throw const AppFailure('Scrittura rifiutata dal mock.', status: 403);
+        throw const AppFailure('Write rejected by the mock.', status: 403);
       }
       for (final value in body as List) {
         final r = asJson(value);
@@ -112,6 +112,6 @@ class FakeNoco implements Transport {
       }
       return {'records': rows};
     }
-    throw AppFailure('Mock non implementato: $path');
+    throw AppFailure('Mock not implemented: $path');
   }
 }

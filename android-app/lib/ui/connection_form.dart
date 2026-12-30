@@ -83,7 +83,7 @@ class _ConnectionFormState extends State<ConnectionForm> {
       final p = draft();
       if (test) {
         final v = await NocoClient(p, transport: widget.transport).test();
-        if (mounted) message(context, 'Connessione riuscita · API ${v.name}');
+        if (mounted) message(context, 'Connection successful · API ${v.name}');
       } else {
         await widget.onSave(p);
         dirty = false;
@@ -101,9 +101,9 @@ class _ConnectionFormState extends State<ConnectionForm> {
     if (dirty &&
         !await confirm(
           context,
-          'Uscire dalla configurazione?',
-          'Le modifiche non salvate andranno perse.',
-          action: 'Esci',
+          'Leave the setup?',
+          'Unsaved changes will be lost.',
+          action: 'Leave',
         )) {
       return;
     }
@@ -121,10 +121,10 @@ class _ConnectionFormState extends State<ConnectionForm> {
         leading: IconButton(
           onPressed: busy ? null : close,
           icon: const Icon(Icons.close),
-          tooltip: 'Chiudi',
+          tooltip: 'Close',
         ),
         title: Text(
-          widget.profile == null ? 'Nuova connessione' : 'Modifica connessione',
+          widget.profile == null ? 'New connection' : 'Edit connection',
         ),
       ),
       body: AbsorbPointer(
@@ -132,16 +132,14 @@ class _ConnectionFormState extends State<ConnectionForm> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
           children: [
-            const Text(
-              'Collega direttamente il telefono alla tua istanza NocoDB.',
-            ),
+            const Text('Connect your phone directly to your NocoDB instance.'),
             const SizedBox(height: 24),
             TextField(
               controller: name,
               textCapitalization: TextCapitalization.sentences,
               decoration: const InputDecoration(
-                labelText: 'Nome',
-                hintText: 'NocoDB ufficio',
+                labelText: 'Name',
+                hintText: 'Office NocoDB',
               ),
             ),
             const SizedBox(height: 16),
@@ -150,7 +148,7 @@ class _ConnectionFormState extends State<ConnectionForm> {
               keyboardType: TextInputType.url,
               autocorrect: false,
               decoration: const InputDecoration(
-                labelText: 'URL NocoDB',
+                labelText: 'NocoDB URL',
                 hintText: 'https://nocodb.example.com',
               ),
             ),
@@ -161,10 +159,10 @@ class _ConnectionFormState extends State<ConnectionForm> {
               autocorrect: false,
               enableSuggestions: false,
               decoration: InputDecoration(
-                labelText: 'API Token',
+                labelText: 'API token',
                 hintText: widget.profile == null
-                    ? 'Token NocoDB'
-                    : 'Vuoto per mantenere il token salvato',
+                    ? 'NocoDB token'
+                    : 'Leave empty to keep the saved token',
                 suffixIcon: IconButton(
                   onPressed: () => setState(() => obscure = !obscure),
                   icon: Icon(
@@ -172,7 +170,7 @@ class _ConnectionFormState extends State<ConnectionForm> {
                         ? Icons.visibility_outlined
                         : Icons.visibility_off_outlined,
                   ),
-                  tooltip: obscure ? 'Mostra token' : 'Nascondi token',
+                  tooltip: obscure ? 'Show token' : 'Hide token',
                 ),
               ),
             ),
@@ -180,7 +178,7 @@ class _ConnectionFormState extends State<ConnectionForm> {
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text(
-                'Consenti connessioni HTTP non sicure',
+                'Allow insecure HTTP connections',
                 style: TextStyle(fontSize: 14),
               ),
               value: allowHttp,
@@ -193,10 +191,8 @@ class _ConnectionFormState extends State<ConnectionForm> {
             if (allowHttp) const Notice(httpWarning, warning: true),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Sola lettura'),
-              subtitle: const Text(
-                'Impedisce tutte le scritture da questa app.',
-              ),
+              title: const Text('Read-only'),
+              subtitle: const Text('Prevents all writes from this app.'),
               value: readOnly,
               onChanged: (v) => setState(() {
                 readOnly = v;
@@ -207,15 +203,13 @@ class _ConnectionFormState extends State<ConnectionForm> {
             DropdownButtonFormField<ApiVersion>(
               isExpanded: true,
               initialValue: version,
-              decoration: const InputDecoration(labelText: 'Versione API'),
+              decoration: const InputDecoration(labelText: 'API version'),
               items: ApiVersion.values
                   .map(
                     (v) => DropdownMenuItem(
                       value: v,
                       child: Text(
-                        v == ApiVersion.auto
-                            ? 'Rilevamento automatico'
-                            : v.name,
+                        v == ApiVersion.auto ? 'Automatic detection' : v.name,
                       ),
                     ),
                   )
@@ -228,15 +222,15 @@ class _ConnectionFormState extends State<ConnectionForm> {
             const SizedBox(height: 16),
             ExpansionTile(
               tilePadding: EdgeInsets.zero,
-              title: const Text('Opzioni di connessione'),
+              title: const Text('Connection options'),
               children: [
                 const SizedBox(height: 8),
                 TextField(
                   controller: base,
                   autocorrect: false,
                   decoration: const InputDecoration(
-                    labelText: 'Base ID preferita (opzionale)',
-                    helperText: 'Utile con token limitati a una base.',
+                    labelText: 'Preferred base ID (optional)',
+                    helperText: 'Useful with tokens limited to one base.',
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -247,7 +241,7 @@ class _ConnectionFormState extends State<ConnectionForm> {
                         controller: timeout,
                         keyboardType: TextInputType.number,
                         decoration: const InputDecoration(
-                          labelText: 'Timeout · secondi',
+                          labelText: 'Timeout · seconds',
                         ),
                       ),
                     ),
@@ -257,7 +251,7 @@ class _ConnectionFormState extends State<ConnectionForm> {
                         controller: retries,
                         keyboardType: TextInputType.number,
                         decoration: const InputDecoration(
-                          labelText: 'Tentativi lettura',
+                          labelText: 'Read attempts',
                         ),
                       ),
                     ),
@@ -277,17 +271,17 @@ class _ConnectionFormState extends State<ConnectionForm> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.wifi_tethering),
-              label: const Text('Testa connessione'),
+              label: const Text('Test connection'),
             ),
             const SizedBox(height: 10),
             FilledButton.icon(
               onPressed: () => run(false),
               icon: const Icon(Icons.check),
-              label: Text(busy ? 'Operazione in corso…' : 'Salva connessione'),
+              label: Text(busy ? 'Working…' : 'Save connection'),
             ),
             const SizedBox(height: 20),
             Text(
-              'Il token viene cifrato sul dispositivo. Non serve un server Manager.',
+              'The token is encrypted on the device. No Manager server is needed.',
               style: Theme.of(context).textTheme.bodySmall,
               textAlign: TextAlign.center,
             ),

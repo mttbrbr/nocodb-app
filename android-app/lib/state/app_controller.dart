@@ -38,12 +38,12 @@ class AppController extends ChangeNotifier {
       writeBlocked == null &&
       (client?.version != ApiVersion.v2 || table?.keys.length == 1);
   String? get writeReason => active?.readOnly == true
-      ? 'Connessione in sola lettura.'
+      ? 'Read-only connection.'
       : writeBlocked ??
             (client?.version == ApiVersion.v2 &&
                     table != null &&
                     table!.keys.length != 1
-                ? 'La scrittura v2 richiede una singola chiave primaria.'
+                ? 'v2 writes require a single primary key.'
                 : null);
   @override
   void notifyListeners() {
@@ -90,7 +90,7 @@ class AppController extends ChangeNotifier {
 
   Future<void> deleteProfile(String id) async {
     if (writing) {
-      throw const AppFailure('Attendi il completamento del salvataggio.');
+      throw const AppFailure('Wait for the save to finish.');
     }
     await _persist(
       (old) => old.copyWith(
@@ -109,7 +109,7 @@ class AppController extends ChangeNotifier {
     final j = {
       ...p.toSecureJson(),
       'id': DateTime.now().microsecondsSinceEpoch.toString(),
-      'name': '${p.name} (copia)',
+      'name': '${p.name} (copy)',
     };
     await saveProfile(Profile.fromSecureJson(j));
   }
@@ -165,7 +165,7 @@ class AppController extends ChangeNotifier {
 
   Future<void> connect(Profile p) async {
     if (writing) {
-      throw const AppFailure('Attendi il completamento del salvataggio.');
+      throw const AppFailure('Wait for the save to finish.');
     }
     final scope = _begin(), epoch = _epoch;
     active = null;
@@ -196,7 +196,7 @@ class AppController extends ChangeNotifier {
 
   void disconnect() {
     if (writing) {
-      throw const AppFailure('Attendi il completamento del salvataggio.');
+      throw const AppFailure('Wait for the save to finish.');
     }
     _scope?.cancel();
     _epoch++;
@@ -305,7 +305,7 @@ class AppController extends ChangeNotifier {
       if (e is! Cancelled && _current(epoch)) {
         nativeViews = const NativeViews(
           [],
-          reason: 'Viste native non disponibili.',
+          reason: 'Native views not available.',
         );
         notifyListeners();
       }
@@ -475,9 +475,9 @@ class AppController extends ChangeNotifier {
     List<DataRow> rows, {
     Json? original,
   }) async {
-    if (writing) throw const AppFailure('Un salvataggio è già in corso.');
+    if (writing) throw const AppFailure('A save is already in progress.');
     if (!canWrite) {
-      throw AppFailure(writeReason ?? 'Connessione non disponibile.');
+      throw AppFailure(writeReason ?? 'Connection not available.');
     }
     final c = client!, b = base!, t = table!;
     writing = true;

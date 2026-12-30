@@ -15,7 +15,7 @@ Future<bool> confirm(
   BuildContext context,
   String title,
   String text, {
-  String action = 'Conferma',
+  String action = 'Confirm',
 }) async =>
     await showDialog<bool>(
       context: context,
@@ -25,7 +25,7 @@ Future<bool> confirm(
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
-            child: const Text('Annulla'),
+            child: const Text('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(c, true),
@@ -70,7 +70,7 @@ class Notice extends StatelessWidget {
             IconButton(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              tooltip: 'Riprova',
+              tooltip: 'Retry',
             ),
         ],
       ),
@@ -125,7 +125,7 @@ class HttpNotice extends StatelessWidget {
   Widget build(BuildContext context) => profile?.isHttp == true
       ? Tooltip(
           message: httpWarning,
-          child: Notice('HTTP non cifrata · ${profile!.name}', warning: true),
+          child: Notice('Unencrypted HTTP · ${profile!.name}', warning: true),
         )
       : const SizedBox.shrink();
 }

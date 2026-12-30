@@ -211,28 +211,28 @@ void main() {
     retries: retries,
     timeoutSeconds: timeout,
   );
-  test('HTTP senza consenso non apre socket', () async {
+  test('HTTP without consent does not open a socket', () async {
     await expectLater(
       NocoClient(profile(allowHttp: false)).test(),
       throwsA(isA<AppFailure>()),
     );
     expect(calls, isEmpty);
   });
-  test('HTTP autorizzato, rilevamento e discovery v3', () async {
+  test('allowed HTTP, detection and v3 discovery', () async {
     final c = NocoClient(profile());
     expect(await c.test(), ApiVersion.v3);
     expect((await c.bases()).single.id, 'b1');
     expect((await c.tables('b1')).single.id, 't1');
     expect((await c.table('b1', 't1')).fields.length, 3);
   });
-  test('fallback v2 esclusivamente su endpoint non supportato', () async {
+  test('v2 fallback only on an unsupported endpoint', () async {
     v2Only = true;
     final c = NocoClient(profile());
     expect(await c.test(), ApiVersion.v2);
     expect(calls.any((p) => p.contains('/api/v2/')), isTrue);
   });
   for (final code in [401, 403]) {
-    test('nessun fallback v2 su $code', () async {
+    test('no v2 fallback on $code', () async {
       status = code;
       await expectLater(
         NocoClient(profile()).test(),
@@ -242,7 +242,7 @@ void main() {
     });
   }
   for (final version in [ApiVersion.v2, ApiVersion.v3]) {
-    test('CRUD e paginazione ${version.name}', () async {
+    test('CRUD and pagination ${version.name}', () async {
       final c = NocoClient(profile(version: version)),
           meta = await c.table('b1', 't1');
       final first = await c.records('b1', meta, pageSize: 100);
@@ -294,7 +294,7 @@ void main() {
       );
     });
   }
-  test('sola lettura realmente applicata prima della scrittura', () async {
+  test('read-only is enforced before writing', () async {
     final c = NocoClient(profile(readOnly: true)),
         meta = await c.table('b1', 't1');
     await expectLater(
@@ -305,7 +305,7 @@ void main() {
     );
     expect(writes, isEmpty);
   });
-  test('rifiuta sistema e tipi errati', () async {
+  test('rejects system fields and wrong types', () async {
     final c = NocoClient(profile()), meta = await c.table('b1', 't1');
     for (final fields in [
       {'Id': 99},
@@ -318,7 +318,7 @@ void main() {
     }
     expect(writes, isEmpty);
   });
-  test('ritenta solo letture', () async {
+  test('retries reads only', () async {
     final p = profile(version: ApiVersion.v3, retries: 1);
     status = 503;
     await expectLater(
@@ -338,7 +338,7 @@ void main() {
     );
     expect(calls.length, 1);
   });
-  test('timeout comprensibile e senza retry di scrittura', () async {
+  test('clear timeout and no write retry', () async {
     delay = 1200;
     final p = profile(version: ApiVersion.v3, timeout: 1);
     await expectLater(
@@ -353,7 +353,7 @@ void main() {
     );
     expect(calls.length, 1);
   });
-  test('cancella le richieste obsolete', () async {
+  test('cancels stale requests', () async {
     delay = 500;
     final scope = RequestScope(),
         future = const HttpTransport().call(profile(), '/slow', scope: scope);
@@ -361,27 +361,24 @@ void main() {
     scope.cancel();
     await expectLater(future, throwsA(isA<Cancelled>()));
   });
-  test('redirect bloccato senza inoltrare il token', () async {
+  test('redirect blocked without forwarding the token', () async {
     await expectLater(
       const HttpTransport().call(profile(), '/redirect'),
       throwsA(isA<AppFailure>().having((e) => e.status, 'status', 403)),
     );
     expect(calls.length, 1);
   });
-  test(
-    'punti nella query non sono trattati come traversal del percorso',
-    () async {
-      final c = NocoClient(profile()), meta = await c.table('b1', 't1');
-      await c.records('b1', meta, where: '(Titolo,eq,"v1..v2")');
-      expect(
-        Uri.parse(calls.last.substring(4)).queryParameters['where'],
-        '(Titolo,eq,"v1..v2")',
-      );
-    },
-  );
-  test('viste native non supportate restituite come capability', () async {
+  test('dots in the query are not treated as path traversal', () async {
+    final c = NocoClient(profile()), meta = await c.table('b1', 't1');
+    await c.records('b1', meta, where: '(Titolo,eq,"v1..v2")');
+    expect(
+      Uri.parse(calls.last.substring(4)).queryParameters['where'],
+      '(Titolo,eq,"v1..v2")',
+    );
+  });
+  test('unsupported native views are returned as a capability', () async {
     final result = await NocoClient(profile()).views('b1', 't1');
     expect(result.available, isFalse);
-    expect(result.reason, contains('Permessi'));
+    expect(result.reason, contains('permissions'));
   });
 }

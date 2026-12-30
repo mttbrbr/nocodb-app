@@ -57,9 +57,7 @@ class Preferences {
   };
   factory Preferences.fromJson(Json j) {
     if (j['schema'] != 1) {
-      throw const AppFailure(
-        'Versione delle impostazioni locali non compatibile.',
-      );
+      throw const AppFailure('Incompatible version of the local settings.');
     }
     return Preferences(
       profiles: (j['profiles'] as List)
@@ -88,7 +86,7 @@ class PreferencesRepository {
       rethrow;
     } catch (_) {
       throw const AppFailure(
-        'Impostazioni cifrate non leggibili. I dati non sono stati sovrascritti.',
+        'Encrypted settings could not be read. The data was not overwritten.',
       );
     }
   }
@@ -98,7 +96,7 @@ class PreferencesRepository {
     _tail = next.catchError((Object _) {});
     return next.onError(
       (Object _, StackTrace _) => throw const AppFailure(
-        'Non è stato possibile salvare le impostazioni nella memoria cifrata del dispositivo.',
+        'Could not save the settings in the device’s encrypted storage.',
       ),
     );
   }

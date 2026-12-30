@@ -1,8 +1,9 @@
 # NocoDB Manager Android
 
-Client Android Flutter che accede direttamente al tuo server NocoDB. Il database resta sul server; il dispositivo conserva solo impostazioni cifrate e una cache RAM limitata.
+Flutter Android client that accesses your NocoDB server directly. The database stays on the server;
+the device only keeps encrypted settings and a small RAM cache.
 
-Installazione, architettura, funzioni disponibili e comandi: [README principale](../README.md).
+Installation, architecture, features and commands: [main README](../README.md).
 
 ```bash
 flutter pub get
@@ -11,4 +12,5 @@ flutter test
 ./tool/build-apk.sh
 ```
 
-L’APK viene copiato in `../artifacts/nocodb-manager-android.apk`. La chiave di firma locale in `.signing/` va conservata privatamente per gli aggiornamenti.
+The APK is copied to `../artifacts/nocodb-manager-android.apk`. Keep the local signing key in
+`.signing/` private: it is needed for updates.

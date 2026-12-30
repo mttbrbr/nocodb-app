@@ -62,7 +62,7 @@ class HttpTransport implements Transport {
       return jsonDecode(utf8.decode(bytes));
     } catch (_) {
       throw const AppFailure(
-        'La risposta non è JSON valido. Verifica l’URL dell’istanza e la versione API.',
+        'The response is not valid JSON. Check the instance URL and the API version.',
       );
     }
   }
@@ -77,7 +77,7 @@ class HttpTransport implements Transport {
     profile.validate();
     if (profile.readOnly && method != 'GET') {
       throw const AppFailure(
-        'Questa connessione è in modalità sola lettura.',
+        'This connection is in read-only mode.',
         status: 403,
       );
     }
@@ -86,7 +86,7 @@ class HttpTransport implements Transport {
         Uri.parse(
           path,
         ).pathSegments.any((part) => part == '.' || part == '..')) {
-      throw const AppFailure('Percorso API non valido.');
+      throw const AppFailure('Invalid API path.');
     }
     final base = profile.uri;
     final target = base.replace(
@@ -94,7 +94,7 @@ class HttpTransport implements Transport {
       query: Uri.parse(path).hasQuery ? Uri.parse(path).query : null,
     );
     if (target.origin != base.origin) {
-      throw const AppFailure('Destinazione non autorizzata.');
+      throw const AppFailure('Destination not allowed.');
     }
     for (var attempt = 0; ; attempt++) {
       scope?.check();
@@ -116,19 +116,19 @@ class HttpTransport implements Transport {
             : error is TimeoutException
             ? AppFailure(
                 method == 'GET'
-                    ? 'La connessione è scaduta. Riprova.'
-                    : 'Operazione scaduta: verifica i dati su NocoDB prima di riprovare.',
+                    ? 'The connection timed out. Try again.'
+                    : 'Operation timed out: check the data on NocoDB before trying again.',
                 status: 504,
                 uncertainWrite: method != 'GET',
               )
             : error is HandshakeException
             ? const AppFailure(
-                'Certificato TLS non attendibile o connessione HTTPS non valida.',
+                'Untrusted TLS certificate or invalid HTTPS connection.',
               )
             : AppFailure(
                 method == 'GET'
-                    ? 'Server non raggiungibile. Verifica indirizzo, rete o VPN.'
-                    : 'Connessione interrotta: verifica l’esito su NocoDB prima di riprovare.',
+                    ? 'Server unreachable. Check the address, network or VPN.'
+                    : 'Connection lost: check the result on NocoDB before trying again.',
                 status: 502,
                 uncertainWrite: method != 'GET',
               );
@@ -167,7 +167,7 @@ class HttpTransport implements Transport {
     final response = await req.close();
     if (response.statusCode >= 300 && response.statusCode < 400) {
       throw const AppFailure(
-        'Redirect bloccato. Usa l’URL finale dell’istanza NocoDB.',
+        'Redirect blocked. Use the final URL of the NocoDB instance.',
         status: 403,
       );
     }
@@ -176,7 +176,7 @@ class HttpTransport implements Transport {
     await for (final part in response) {
       if (data.length + part.length > 25 * 1024 * 1024) {
         throw const AppFailure(
-          'Risposta troppo grande. Riduci il numero di record per pagina.',
+          'Response too large. Reduce the number of records per page.',
         );
       }
       data.add(part);
@@ -186,12 +186,13 @@ class HttpTransport implements Transport {
 }
 
 AppFailure statusFailure(int status) => AppFailure(switch (status) {
-  401 => 'Token API non valido o scaduto.',
-  403 => 'Permessi insufficienti o funzione non inclusa nella licenza NocoDB.',
-  404 => 'Risorsa non trovata o API non disponibile.',
-  409 => 'Il record è stato modificato da un altro client. Ricarica i dati.',
-  422 => 'Valori non validi per i campi o operazione non compatibile.',
-  429 => 'Troppe richieste a NocoDB. Attendi e riprova.',
-  _ when status >= 500 => 'NocoDB è temporaneamente indisponibile.',
-  _ => 'NocoDB ha rifiutato la richiesta.',
+  401 => 'Invalid or expired API token.',
+  403 =>
+    'Insufficient permissions or feature not included in the NocoDB license.',
+  404 => 'Resource not found or API not available.',
+  409 => 'The record was changed by another client. Reload the data.',
+  422 => 'Invalid field values or incompatible operation.',
+  429 => 'Too many requests to NocoDB. Wait and try again.',
+  _ when status >= 500 => 'NocoDB is temporarily unavailable.',
+  _ => 'NocoDB rejected the request.',
 }, status: status);

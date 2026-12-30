@@ -173,7 +173,7 @@ class NocoClient {
   }) async {
     await detect(scope: scope);
     if (page < 1 || pageSize < 1 || pageSize > 200) {
-      throw const AppFailure('Parametri di paginazione non validi.');
+      throw const AppFailure('Invalid pagination parameters.');
     }
     final params = <String, String>{
       if (version == ApiVersion.v3) ...{
@@ -252,30 +252,28 @@ class NocoClient {
     final clean = <String, dynamic>{};
     for (final e in fields.entries) {
       final f = table.fields.where((f) => f.title == e.key).firstOrNull;
-      if (f == null) throw AppFailure('Campo non riconosciuto: ${e.key}.');
+      if (f == null) throw AppFailure('Unrecognized field: ${e.key}.');
       if (f.readOnly || f.primary && !creating) {
-        throw AppFailure('${f.title} è in sola lettura.', status: 403);
+        throw AppFailure('${f.title} is read-only.', status: 403);
       }
       if (f.relation) {
-        throw const AppFailure(
-          'Usa l’editor dei collegamenti per modificare una relazione.',
-        );
+        throw const AppFailure('Use the link editor to change a relation.');
       }
       if (e.value == null) {
-        if (f.required) throw AppFailure('${f.title}: valore obbligatorio.');
+        if (f.required) throw AppFailure('${f.title}: value required.');
         clean[e.key] = null;
         continue;
       }
       if (f.number && (e.value is! num || !(e.value as num).isFinite)) {
-        throw AppFailure('${f.title}: inserisci un numero.');
+        throw AppFailure('${f.title}: enter a number.');
       }
       if (f.type == 'Checkbox' && e.value is! bool) {
-        throw AppFailure('${f.title}: valore checkbox non valido.');
+        throw AppFailure('${f.title}: invalid checkbox value.');
       }
       if (f.type == 'SingleSelect' &&
           f.options.isNotEmpty &&
           !f.options.contains(e.value)) {
-        throw AppFailure('${f.title}: opzione non valida.');
+        throw AppFailure('${f.title}: invalid option.');
       }
       if (f.type == 'MultiSelect' &&
           version == ApiVersion.v2 &&
@@ -298,7 +296,7 @@ class NocoClient {
     await detect();
     if (profile.readOnly) {
       throw const AppFailure(
-        'Questa connessione è in modalità sola lettura.',
+        'This connection is in read-only mode.',
         status: 403,
       );
     }
@@ -306,12 +304,12 @@ class NocoClient {
         rows.isEmpty ||
         rows.length > 10) {
       throw const AppFailure(
-        'Operazione non valida: massimo 10 record per lotto.',
+        'Invalid operation: at most 10 records per batch.',
       );
     }
     if (version == ApiVersion.v2 && table.keys.length != 1) {
       throw const AppFailure(
-        'La scrittura v2 richiede una singola chiave primaria identificabile.',
+        'v2 writes require a single identifiable primary key.',
       );
     }
     if (method == 'PATCH' && original != null && rows.length == 1) {
@@ -319,7 +317,7 @@ class NocoClient {
       for (final key in rows.first.fields.keys) {
         if (jsonEncode(current.fields[key]) != jsonEncode(original[key])) {
           throw const AppFailure(
-            'Il record è cambiato su NocoDB. Ricaricalo prima di salvare.',
+            'The record changed on NocoDB. Reload it before saving.',
             status: 409,
           );
         }

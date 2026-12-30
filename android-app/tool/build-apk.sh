@@ -7,7 +7,7 @@ mkdir -p .signing
 chmod 700 .signing
 if [[ ! -f .signing/key.properties ]]; then
   if [[ -e .signing/release.jks ]]; then
-    echo 'Chiave esistente senza proprietà: ripristina key.properties prima di compilare.' >&2
+    echo 'Existing key without properties: restore key.properties before building.' >&2
     exit 1
   fi
   signing_password="$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"

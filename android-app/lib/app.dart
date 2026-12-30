@@ -31,8 +31,8 @@ class _NocoManagerAppState extends State<NocoManagerApp> {
     builder: (context, _) => MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'NocoDB Manager',
-      locale: const Locale('it'),
-      supportedLocales: const [Locale('it')],
+      locale: const Locale('en', 'GB'),
+      supportedLocales: const [Locale('en', 'GB')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: appTheme(Brightness.light),
       darkTheme: appTheme(Brightness.dark),
@@ -122,7 +122,7 @@ class _AppShellState extends State<AppShell> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(['Connessioni', 'Dati', 'Impostazioni'][section]),
+          title: Text(['Connections', 'Data', 'Settings'][section]),
           actions: [
             if (section == 0)
               IconButton(
@@ -132,12 +132,12 @@ class _AppShellState extends State<AppShell> {
                   applicationVersion: '0.1.0',
                   children: [
                     const Text(
-                      'Client Android autonomo per NocoDB self-hosted. Nessun server Manager richiesto.',
+                      'Standalone Android client for self-hosted NocoDB. No Manager server required.',
                     ),
                   ],
                 ),
                 icon: const Icon(Icons.info_outline),
-                tooltip: 'Informazioni',
+                tooltip: 'About',
               ),
           ],
         ),
@@ -155,15 +155,15 @@ class _AppShellState extends State<AppShell> {
                   destinations: const [
                     NavigationRailDestination(
                       icon: Icon(Icons.link),
-                      label: Text('Connessioni'),
+                      label: Text('Connections'),
                     ),
                     NavigationRailDestination(
                       icon: Icon(Icons.table_chart_outlined),
-                      label: Text('Dati'),
+                      label: Text('Data'),
                     ),
                     NavigationRailDestination(
                       icon: Icon(Icons.settings_outlined),
-                      label: Text('Impostazioni'),
+                      label: Text('Settings'),
                     ),
                   ],
                 ),
@@ -199,15 +199,15 @@ class _AppShellState extends State<AppShell> {
                 destinations: const [
                   NavigationDestination(
                     icon: Icon(Icons.link),
-                    label: 'Connessioni',
+                    label: 'Connections',
                   ),
                   NavigationDestination(
                     icon: Icon(Icons.table_chart_outlined),
-                    label: 'Dati',
+                    label: 'Data',
                   ),
                   NavigationDestination(
                     icon: Icon(Icons.settings_outlined),
-                    label: 'Impostazioni',
+                    label: 'Settings',
                   ),
                 ],
               ),

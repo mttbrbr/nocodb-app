@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 const httpConsentError =
-    'Questa connessione utilizza HTTP e non protegge i dati durante il trasferimento. Per continuare devi autorizzare esplicitamente le connessioni HTTP non sicure.';
+    'This connection uses HTTP and does not protect data in transit. To continue you must explicitly allow insecure HTTP connections.';
 const httpWarning =
-    'Attenzione: la connessione HTTP non utilizza cifratura TLS. API Token e dati potrebbero essere intercettati. Utilizzala esclusivamente su reti locali o ambienti attendibili.';
+    'Warning: the HTTP connection does not use TLS encryption. The API token and data could be intercepted. Use it only on local networks or in trusted environments.';
 typedef Json = Map<String, dynamic>;
 
 class AppFailure implements Exception {
@@ -44,7 +44,7 @@ class Profile {
   void validate() {
     final u = Uri.tryParse(url.trim());
     if (name.trim().isEmpty) {
-      throw const AppFailure('Inserisci un nome per la connessione.');
+      throw const AppFailure('Enter a name for the connection.');
     }
     if (u == null ||
         !['https', 'http'].contains(u.scheme) ||
@@ -53,25 +53,23 @@ class Profile {
         u.hasQuery ||
         u.hasFragment) {
       throw const AppFailure(
-        'Inserisci un URL HTTP o HTTPS completo, senza credenziali, query o frammenti.',
+        'Enter a full HTTP or HTTPS URL, without credentials, query or fragments.',
       );
     }
     if (u.scheme == 'http' && !allowHttp) {
       throw const AppFailure(httpConsentError);
     }
     if (token.trim().isEmpty) {
-      throw const AppFailure('Inserisci il token API di NocoDB.');
+      throw const AppFailure('Enter the NocoDB API token.');
     }
     if (timeoutSeconds < 1 ||
         timeoutSeconds > 120 ||
         retries < 0 ||
         retries > 4) {
-      throw const AppFailure(
-        'Timeout: 1–120 secondi. Tentativi aggiuntivi: 0–4.',
-      );
+      throw const AppFailure('Timeout: 1–120 seconds. Extra attempts: 0–4.');
     }
     if (!RegExp(r'^[\w-]*$').hasMatch(baseId)) {
-      throw const AppFailure('Base ID non valido.');
+      throw const AppFailure('Invalid base ID.');
     }
   }
 
@@ -108,7 +106,7 @@ class Profile {
 Json asJson(Object? value) {
   if (value is Map<String, dynamic>) return value;
   if (value is Map) return value.map((k, v) => MapEntry('$k', v));
-  throw const AppFailure('Formato di risposta NocoDB non riconosciuto.');
+  throw const AppFailure('Unrecognized NocoDB response format.');
 }
 
 List<dynamic> asList(Object? value) {
@@ -125,7 +123,7 @@ List<dynamic> asList(Object? value) {
   ]) {
     if (j[key] is List) return j[key] as List;
   }
-  throw const AppFailure('Elenco NocoDB non riconosciuto.');
+  throw const AppFailure('Unrecognized NocoDB list.');
 }
 
 class Entity {
@@ -223,13 +221,13 @@ class Field extends Entity {
   }
   Object? parse(String input) {
     if (input.isEmpty) {
-      if (required) throw AppFailure('$title: valore obbligatorio.');
+      if (required) throw AppFailure('$title: value required.');
       return null;
     }
     if (number) {
       final n = num.tryParse(input.replaceAll(',', '.'));
       if (n == null || !n.isFinite) {
-        throw AppFailure('$title: inserisci un numero valido.');
+        throw AppFailure('$title: enter a valid number.');
       }
       return n;
     }
@@ -237,7 +235,7 @@ class Field extends Entity {
       try {
         return jsonDecode(input);
       } catch (_) {
-        throw AppFailure('$title: JSON non valido.');
+        throw AppFailure('$title: invalid JSON.');
       }
     }
     if (type == 'MultiSelect') {
@@ -250,19 +248,19 @@ class Field extends Entity {
     if (type == 'Checkbox') return input == 'true';
     if (type == 'Email' &&
         !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(input)) {
-      throw AppFailure('$title: email non valida.');
+      throw AppFailure('$title: invalid email.');
     }
     if (type == 'URL') {
       final u = Uri.tryParse(input);
       if (u == null || !u.hasScheme) {
-        throw AppFailure('$title: URL non valido.');
+        throw AppFailure('$title: invalid URL.');
       }
     }
     if (type == 'Date' || type == 'DateTime') {
       final d = DateTime.tryParse(input);
       if (d == null ||
           type == 'Date' && d.toIso8601String().substring(0, 10) != input) {
-        throw AppFailure('$title: data non valida.');
+        throw AppFailure('$title: invalid date.');
       }
     }
     return input;
@@ -338,7 +336,7 @@ String buildWhere(
     .map((f) {
       if (!RegExp(r'^[\w -]+$').hasMatch(f.field)) {
         throw const AppFailure(
-          'Il nome di questo campo non è compatibile con i filtri.',
+          'The name of this field is not compatible with filters.',
         );
       }
       if (!{
@@ -352,14 +350,14 @@ String buildWhere(
         'blank',
         'notblank',
       }.contains(f.operator)) {
-        throw const AppFailure('Operatore filtro non supportato.');
+        throw const AppFailure('Unsupported filter operator.');
       }
       if (f.operator == 'blank' || f.operator == 'notblank') {
         return '(${f.field},${f.operator})';
       }
       if (version == ApiVersion.v2 && RegExp(r'[(),~]').hasMatch(f.value)) {
         throw const AppFailure(
-          'Il filtro v2 non supporta virgole, parentesi o ~ nel valore.',
+          'The v2 filter does not support commas, parentheses or ~ in the value.',
         );
       }
       final value = f.operator == 'like' ? '%${f.value}%' : f.value;
@@ -368,7 +366,7 @@ String buildWhere(
     .join(matchAll ? '~and' : '~or');
 String display(Object? value) {
   if (value == null) return '';
-  if (value is bool) return value ? 'Sì' : 'No';
+  if (value is bool) return value ? 'Yes' : 'No';
   if (value is Map || value is List) return jsonEncode(value);
   return '$value';
 }

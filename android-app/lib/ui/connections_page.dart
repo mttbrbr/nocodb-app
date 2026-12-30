@@ -26,13 +26,13 @@ class ConnectionsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     if (app.prefs.profiles.isEmpty) {
       return EmptyState(
-        title: 'Collega NocoDB',
+        title: 'Connect NocoDB',
         description:
-            'Aggiungi l’indirizzo del server e il tuo token API. I database restano sul server.',
+            'Add the server address and your API token. The databases stay on the server.',
         action: FilledButton.icon(
           onPressed: () => edit(context),
           icon: const Icon(Icons.add),
-          label: const Text('Aggiungi connessione'),
+          label: const Text('Add connection'),
         ),
       );
     }
@@ -52,7 +52,7 @@ class ConnectionsPage extends StatelessWidget {
                   child: OutlinedButton.icon(
                     onPressed: () => edit(context),
                     icon: const Icon(Icons.add),
-                    label: const Text('Nuova connessione'),
+                    label: const Text('New connection'),
                   ),
                 );
               }
@@ -79,7 +79,7 @@ class ConnectionsPage extends StatelessWidget {
                           if (active)
                             const Icon(Icons.check_circle_outline, size: 18),
                           PopupMenuButton<String>(
-                            tooltip: 'Azioni connessione',
+                            tooltip: 'Connection actions',
                             onSelected: (action) async {
                               try {
                                 if (action == 'edit') {
@@ -89,9 +89,9 @@ class ConnectionsPage extends StatelessWidget {
                                 } else if (action == 'delete') {
                                   if (await confirm(
                                     context,
-                                    'Eliminare ${p.name}?',
-                                    'Rimuove solo il profilo da questo telefono. I dati NocoDB rimangono sul server.',
-                                    action: 'Elimina',
+                                    'Delete ${p.name}?',
+                                    'Only removes the profile from this phone. The NocoDB data stays on the server.',
+                                    action: 'Delete',
                                   )) {
                                     await app.deleteProfile(p.id);
                                   }
@@ -107,20 +107,20 @@ class ConnectionsPage extends StatelessWidget {
                             itemBuilder: (_) => [
                               const PopupMenuItem(
                                 value: 'edit',
-                                child: Text('Modifica'),
+                                child: Text('Edit'),
                               ),
                               const PopupMenuItem(
                                 value: 'duplicate',
-                                child: Text('Duplica'),
+                                child: Text('Duplicate'),
                               ),
                               if (active)
                                 const PopupMenuItem(
                                   value: 'disconnect',
-                                  child: Text('Disconnetti'),
+                                  child: Text('Disconnect'),
                                 ),
                               const PopupMenuItem(
                                 value: 'delete',
-                                child: Text('Elimina profilo'),
+                                child: Text('Delete profile'),
                               ),
                             ],
                           ),
@@ -150,21 +150,21 @@ class ConnectionsPage extends StatelessWidget {
                               const SizedBox(width: 4),
                               Text(
                                 p.isHttp
-                                    ? 'HTTP · non cifrata'
-                                    : 'HTTPS · cifrata',
+                                    ? 'HTTP · not encrypted'
+                                    : 'HTTPS · encrypted',
                                 style: const TextStyle(fontSize: 11),
                               ),
                             ],
                           ),
                           Text(
                             p.version == ApiVersion.auto
-                                ? 'API automatica'
+                                ? 'Automatic API'
                                 : 'API ${p.version.name}',
                             style: const TextStyle(fontSize: 11),
                           ),
                           if (p.readOnly)
                             const Text(
-                              'Sola lettura',
+                              'Read-only',
                               style: TextStyle(fontSize: 11),
                             ),
                         ],
@@ -183,7 +183,7 @@ class ConnectionsPage extends StatelessWidget {
                                   }
                                 },
                           icon: const Icon(Icons.arrow_forward, size: 18),
-                          label: Text(active ? 'Apri dati' : 'Connetti'),
+                          label: Text(active ? 'Open data' : 'Connect'),
                         ),
                       ),
                     ],

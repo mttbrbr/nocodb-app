@@ -1,5 +1,5 @@
 name: nocodb_manager
-description: Client Android autonomo per istanze NocoDB self-hosted.
+description: Standalone Android client for self-hosted NocoDB instances.
 publish_to: none
 version: 0.1.0+1
 environment:

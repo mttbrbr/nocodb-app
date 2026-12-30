@@ -17,26 +17,26 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(20),
     children: [
-      Text('Aspetto', style: Theme.of(context).textTheme.titleSmall),
+      Text('Appearance', style: Theme.of(context).textTheme.titleSmall),
       const SizedBox(height: 16),
       DropdownButtonFormField<String>(
         isExpanded: true,
         initialValue: app.prefs.theme,
-        decoration: const InputDecoration(labelText: 'Tema'),
+        decoration: const InputDecoration(labelText: 'Theme'),
         items: const [
-          DropdownMenuItem(value: 'system', child: Text('Segui il sistema')),
-          DropdownMenuItem(value: 'light', child: Text('Chiaro')),
-          DropdownMenuItem(value: 'dark', child: Text('Scuro')),
+          DropdownMenuItem(value: 'system', child: Text('Follow system')),
+          DropdownMenuItem(value: 'light', child: Text('Light')),
+          DropdownMenuItem(value: 'dark', child: Text('Dark')),
         ],
         onChanged: (v) => change(context, () => app.settings(theme: v)),
       ),
       const SizedBox(height: 28),
-      Text('Dati', style: Theme.of(context).textTheme.titleSmall),
+      Text('Data', style: Theme.of(context).textTheme.titleSmall),
       const SizedBox(height: 16),
       DropdownButtonFormField<int>(
         isExpanded: true,
         initialValue: app.prefs.pageSize,
-        decoration: const InputDecoration(labelText: 'Record per pagina'),
+        decoration: const InputDecoration(labelText: 'Records per page'),
         items: [
           10,
           25,
@@ -50,9 +50,9 @@ class SettingsPage extends StatelessWidget {
         isExpanded: true,
         key: ValueKey(app.prefs.defaultId),
         initialValue: app.prefs.defaultId,
-        decoration: const InputDecoration(labelText: 'Connessione predefinita'),
+        decoration: const InputDecoration(labelText: 'Default connection'),
         items: [
-          const DropdownMenuItem(value: '', child: Text('Nessuna')),
+          const DropdownMenuItem(value: '', child: Text('None')),
           for (final p in app.prefs.profiles)
             DropdownMenuItem(value: p.id, child: Text(p.name)),
         ],
@@ -63,26 +63,24 @@ class SettingsPage extends StatelessWidget {
       const ListTile(
         contentPadding: EdgeInsets.zero,
         leading: Icon(Icons.lock_outline),
-        title: Text('Token protetti sul dispositivo'),
+        title: Text('Tokens protected on the device'),
         subtitle: Text(
-          'Memoria cifrata Android. Nessun account Manager richiesto.',
+          'Android encrypted storage. No Manager account required.',
         ),
       ),
       const ListTile(
         contentPadding: EdgeInsets.zero,
         leading: Icon(Icons.dns_outlined),
-        title: Text('Database sul tuo server'),
+        title: Text('Databases on your server'),
         subtitle: Text(
-          'L’app comunica direttamente con NocoDB. I record non sono salvati in un database locale.',
+          'The app talks directly to NocoDB. Records are not saved in a local database.',
         ),
       ),
       const ListTile(
         contentPadding: EdgeInsets.zero,
         leading: Icon(Icons.info_outline),
         title: Text('NocoDB Manager'),
-        subtitle: Text(
-          'Android · versione 0.1.0\nAPI v2 / v3 · Interfaccia italiana',
-        ),
+        subtitle: Text('Android · version 0.1.0\nAPI v2 / v3'),
       ),
       if (app.active != null)
         TextButton.icon(
@@ -90,10 +88,10 @@ class SettingsPage extends StatelessWidget {
               ? null
               : () => change(context, () async {
                   app.disconnect();
-                  message(context, 'Connessione chiusa.');
+                  message(context, 'Connection closed.');
                 }),
           icon: const Icon(Icons.link_off),
-          label: const Text('Disconnetti'),
+          label: const Text('Disconnect'),
         ),
     ],
   );

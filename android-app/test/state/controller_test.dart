@@ -20,22 +20,19 @@ void main() {
     await app.openTable(app.tables.first);
   }
 
-  test('avvio senza dati locali crea solo impostazioni vuote', () async {
+  test('start without local data only creates empty settings', () async {
     await app.initialize();
     expect(app.prefs.profiles, isEmpty);
     expect(app.active, isNull);
     expect(fake.calls, isEmpty);
   });
-  test(
-    'discovery e lettura asincrona senza database locale dei record',
-    () async {
-      await open();
-      expect(app.table!.id, 't1');
-      expect(app.recordPage!.rows.length, 2);
-      expect(app.loading, isFalse);
-    },
-  );
-  test('cache di pagina evita richieste ripetute', () async {
+  test('discovery and async reads without a local record database', () async {
+    await open();
+    expect(app.table!.id, 't1');
+    expect(app.recordPage!.rows.length, 2);
+    expect(app.loading, isFalse);
+  });
+  test('page cache avoids repeated requests', () async {
     await open();
     final before = fake.calls.where((c) => c.contains('/records?')).length;
     await app.loadRecords();
@@ -47,7 +44,7 @@ void main() {
     );
   });
   test(
-    'risposta lenta della tabella precedente non sostituisce la nuova',
+    'slow response of the previous table does not replace the new one',
     () async {
       await app.initialize();
       await app.connect(demoProfile);
@@ -63,23 +60,20 @@ void main() {
       expect(app.table!.title, 'Archivio');
     },
   );
-  test(
-    'disconnessione impedisce alla richiesta precedente di riaprire dati',
-    () async {
-      await open();
-      final response = Completer<Object?>();
-      fake.pending['/api/v3/meta/bases/b1/tables/t1'] = () => response.future;
-      final old = app.refresh();
-      await Future<void>.delayed(Duration.zero);
-      app.disconnect();
-      response.complete({'id': 't1', 'title': 'Vecchia', 'fields': []});
-      await old;
-      expect(app.active, isNull);
-      expect(app.table, isNull);
-      expect(app.loading, isFalse);
-    },
-  );
-  test('errore di scrittura non elimina i dati visualizzati', () async {
+  test('disconnecting stops a previous request from reopening data', () async {
+    await open();
+    final response = Completer<Object?>();
+    fake.pending['/api/v3/meta/bases/b1/tables/t1'] = () => response.future;
+    final old = app.refresh();
+    await Future<void>.delayed(Duration.zero);
+    app.disconnect();
+    response.complete({'id': 't1', 'title': 'Vecchia', 'fields': []});
+    await old;
+    expect(app.active, isNull);
+    expect(app.table, isNull);
+    expect(app.loading, isFalse);
+  });
+  test('write error does not remove the displayed data', () async {
     await open();
     fake.failWrite = true;
     await expectLater(
@@ -92,20 +86,17 @@ void main() {
     expect(app.writeBlocked, isNotNull);
     expect(app.writing, isFalse);
   });
+  test('concurrent preference saves do not lose changes', () async {
+    await app.initialize();
+    await Future.wait([
+      app.settings(theme: 'dark'),
+      app.settings(pageSize: 50),
+    ]);
+    expect(app.prefs.theme, 'dark');
+    expect(app.prefs.pageSize, 50);
+  });
   test(
-    'salvataggi concorrenti delle preferenze non perdono modifiche',
-    () async {
-      await app.initialize();
-      await Future.wait([
-        app.settings(theme: 'dark'),
-        app.settings(pageSize: 50),
-      ]);
-      expect(app.prefs.theme, 'dark');
-      expect(app.prefs.pageSize, 50);
-    },
-  );
-  test(
-    'scopre tutte le basi anche quando il server riduce il limite richiesto',
+    'finds all bases even when the server lowers the requested limit',
     () async {
       fake.pending['/api/v3/meta/workspaces/w1/bases?limit=1000&offset=0'] =
           () async => {
@@ -126,7 +117,7 @@ void main() {
       expect(app.bases.map((b) => b.id), ['b1', 'b2', 'b3']);
     },
   );
-  test('scrittura aggiorna e invalida la cache', () async {
+  test('a write updates and invalidates the cache', () async {
     await open();
     await app.write('PATCH', [
       const DataRow(1, {'Numero': 40}),

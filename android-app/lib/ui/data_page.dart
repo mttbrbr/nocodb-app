@@ -43,7 +43,7 @@ class _DataPageState extends State<DataPage> {
     try {
       if (action == 'copy') {
         await Clipboard.setData(ClipboardData(text: display(row.fields)));
-        if (mounted) message(context, 'Record copiato.');
+        if (mounted) message(context, 'Record copied.');
       } else if (action == 'duplicate') {
         final fields = {
           for (final f in app.table!.fields.where(
@@ -52,18 +52,18 @@ class _DataPageState extends State<DataPage> {
             if (row.fields.containsKey(f.title)) f.title: row.fields[f.title],
         };
         await app.write('POST', [DataRow('', fields)]);
-        if (mounted) message(context, 'Record duplicato.');
+        if (mounted) message(context, 'Record duplicated.');
       } else if (action == 'delete') {
         if (!await confirm(
           context,
-          'Eliminare il record?',
-          'Il record #${row.id} verrà eliminato da NocoDB. L’operazione non può essere annullata.',
-          action: 'Elimina',
+          'Delete the record?',
+          'Record #${row.id} will be deleted from NocoDB. This cannot be undone.',
+          action: 'Delete',
         )) {
           return;
         }
         await app.write('DELETE', [DataRow(row.id, {})]);
-        if (mounted) message(context, 'Record eliminato.');
+        if (mounted) message(context, 'Record deleted.');
       }
     } catch (e) {
       if (mounted) message(context, '$e', error: true);
@@ -74,16 +74,16 @@ class _DataPageState extends State<DataPage> {
     final items = app.recordPage?.rows ?? [];
     if (items.isEmpty) {
       return EmptyState(
-        title: app.loading ? 'Caricamento…' : 'Nessun record',
+        title: app.loading ? 'Loading…' : 'No records',
         description: app.search.isNotEmpty || app.filters.isNotEmpty
-            ? 'Prova a modificare la ricerca o i filtri.'
-            : 'La tabella è vuota.',
+            ? 'Try changing the search or the filters.'
+            : 'The table is empty.',
         icon: Icons.table_rows_outlined,
         action: app.canWrite && !app.loading
             ? FilledButton.icon(
                 onPressed: () => open(),
                 icon: const Icon(Icons.add),
-                label: const Text('Nuovo record'),
+                label: const Text('New record'),
               )
             : null,
       );
@@ -161,21 +161,21 @@ class _DataPageState extends State<DataPage> {
                           ),
                         ),
                         PopupMenuButton<String>(
-                          tooltip: 'Azioni record',
+                          tooltip: 'Record actions',
                           onSelected: (a) => action(a, row),
                           itemBuilder: (_) => [
                             const PopupMenuItem(
                               value: 'copy',
-                              child: Text('Copia valori'),
+                              child: Text('Copy values'),
                             ),
                             if (app.canWrite) ...[
                               const PopupMenuItem(
                                 value: 'duplicate',
-                                child: Text('Duplica'),
+                                child: Text('Duplicate'),
                               ),
                               const PopupMenuItem(
                                 value: 'delete',
-                                child: Text('Elimina'),
+                                child: Text('Delete'),
                               ),
                             ],
                           ],
@@ -234,11 +234,11 @@ class _DataPageState extends State<DataPage> {
   Widget build(BuildContext context) {
     if (app.active == null) {
       return EmptyState(
-        title: 'Scegli una connessione',
-        description: 'Apri una connessione per esplorare i dati sul server.',
+        title: 'Choose a connection',
+        description: 'Open a connection to explore the data on the server.',
         action: FilledButton(
           onPressed: widget.onConnections,
-          child: const Text('Connessioni'),
+          child: const Text('Connections'),
         ),
       );
     }
@@ -261,7 +261,7 @@ class _DataPageState extends State<DataPage> {
                           setState(() => listSearch = '');
                         },
                   icon: const Icon(Icons.arrow_back),
-                  tooltip: 'Indietro',
+                  tooltip: 'Back',
                 ),
               Expanded(
                 child: Column(
@@ -273,10 +273,10 @@ class _DataPageState extends State<DataPage> {
                     ),
                     Text(
                       app.table != null
-                          ? '${app.table!.fields.length} campi · API ${app.client!.version.name}'
+                          ? '${app.table!.fields.length} fields · API ${app.client!.version.name}'
                           : app.base != null
-                          ? 'Tabelle'
-                          : 'Basi',
+                          ? 'Tables'
+                          : 'Bases',
                       style: Theme.of(context).textTheme.labelSmall,
                     ),
                   ],
@@ -286,12 +286,12 @@ class _DataPageState extends State<DataPage> {
                 IconButton(
                   onPressed: app.toggleFavorite,
                   icon: Icon(app.favorite ? Icons.star : Icons.star_border),
-                  tooltip: 'Preferiti',
+                  tooltip: 'Favorites',
                 ),
               IconButton(
                 onPressed: app.loading || app.writing ? null : app.refresh,
                 icon: const Icon(Icons.refresh),
-                tooltip: 'Aggiorna',
+                tooltip: 'Refresh',
               ),
             ],
           ),
@@ -315,8 +315,8 @@ class _DataPageState extends State<DataPage> {
               onChanged: (v) => setState(() => listSearch = v),
               decoration: InputDecoration(
                 hintText: app.base == null
-                    ? 'Cerca una base'
-                    : 'Cerca una tabella',
+                    ? 'Search for a base'
+                    : 'Search for a table',
                 prefixIcon: const Icon(Icons.search),
                 isDense: true,
               ),
@@ -326,9 +326,9 @@ class _DataPageState extends State<DataPage> {
             child: entities.isEmpty && !app.loading
                 ? EmptyState(
                     title: app.base == null
-                        ? 'Nessuna base accessibile'
-                        : 'Nessuna tabella',
-                    description: 'Verifica i permessi del token NocoDB.',
+                        ? 'No accessible bases'
+                        : 'No tables',
+                    description: 'Check the permissions of the NocoDB token.',
                   )
                 : ListView(
                     children: [
@@ -381,7 +381,7 @@ class _DataPageState extends State<DataPage> {
                     controller: recordSearch,
                     onChanged: app.setSearch,
                     decoration: const InputDecoration(
-                      hintText: 'Cerca nei record',
+                      hintText: 'Search records',
                       prefixIcon: Icon(Icons.search),
                       isDense: true,
                     ),
@@ -397,7 +397,7 @@ class _DataPageState extends State<DataPage> {
                         app.filters.isNotEmpty || app.sort.isNotEmpty,
                     child: const Icon(Icons.tune),
                   ),
-                  tooltip: 'Filtri e ordinamento',
+                  tooltip: 'Filters and sorting',
                 ),
                 IconButton(
                   onPressed: () => setState(() => grid = !grid),
@@ -406,7 +406,7 @@ class _DataPageState extends State<DataPage> {
                         ? Icons.view_agenda_outlined
                         : Icons.table_rows_outlined,
                   ),
-                  tooltip: grid ? 'Vista elenco' : 'Vista tabella',
+                  tooltip: grid ? 'List view' : 'Table view',
                 ),
               ],
             ),
@@ -420,14 +420,11 @@ class _DataPageState extends State<DataPage> {
                 isExpanded: true,
                 initialValue: app.viewId,
                 decoration: const InputDecoration(
-                  labelText: 'Vista NocoDB',
+                  labelText: 'NocoDB view',
                   isDense: true,
                 ),
                 items: [
-                  const DropdownMenuItem(
-                    value: '',
-                    child: Text('Tutti i record'),
-                  ),
+                  const DropdownMenuItem(value: '', child: Text('All records')),
                   for (final v in app.nativeViews!.items)
                     DropdownMenuItem(value: v.id, child: Text(v.title)),
                 ],
@@ -443,7 +440,7 @@ class _DataPageState extends State<DataPage> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Pagina ${app.page}${app.recordPage?.total == null ? '' : ' · ${app.recordPage!.total} record'}',
+                      'Page ${app.page}${app.recordPage?.total == null ? '' : ' · ${app.recordPage!.total} records'}',
                       style: Theme.of(context).textTheme.labelMedium,
                     ),
                   ),
@@ -452,20 +449,20 @@ class _DataPageState extends State<DataPage> {
                         ? null
                         : app.previousPage,
                     icon: const Icon(Icons.chevron_left),
-                    tooltip: 'Pagina precedente',
+                    tooltip: 'Previous page',
                   ),
                   IconButton(
                     onPressed: app.loading || app.recordPage?.hasNext != true
                         ? null
                         : app.nextPage,
                     icon: const Icon(Icons.chevron_right),
-                    tooltip: 'Pagina successiva',
+                    tooltip: 'Next page',
                   ),
                   if (app.canWrite)
                     FilledButton.tonalIcon(
                       onPressed: app.writing ? null : () => open(),
                       icon: const Icon(Icons.add, size: 18),
-                      label: const Text('Nuovo'),
+                      label: const Text('New'),
                     ),
                 ],
               ),
